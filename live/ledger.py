@@ -90,8 +90,11 @@ def gui_jobs():
     dirs = [(GR / 'queue', False), (GR / 'done', True), (GR / 'hold', False)]
     for lane in sorted(GR.glob('lane*')):
         dirs += [(lane / 'queue', False), (lane / 'done', True)]
+    live = {f.stem for d, done in dirs if not done for f in d.glob('*.job')}
     for d, done in dirs:
         for f in d.glob('*.job'):
+            if done and f.stem in live:
+                continue                          # 再投入されて queue に戻った番号は古い done を捨てる（ログを共有するので失敗に誤判定する）
             lines = f.read_text('utf-8', 'ignore').split('\n')
             if len(lines) < 3:
                 continue
@@ -123,9 +126,11 @@ def gui_jobs():
                 u, lab = link(instr)
                 lab = lab and '関連' + lab
             last = [l for l in lg.strip().split('\n') if l.strip() and 'EXIT:' not in l]
+            sub = f.stat().st_mtime               # 投入=ジョブファイルの時刻（runner の mv では変わらない）
+            end = mt if 'EXIT:' in raw and st in ('done', 'ask', 'fail') else None   # 終了=EXIT を書いた時点のログ時刻
             rows.append(dict(n=f.stem, id=f.stem, title=title,
                              desc=short(last[-1], 80) if last and st in ('done', 'ask', 'fail') else short(rest[1] if len(rest) > 1 else '', 80),
-                             st='wait' if st == 'hold' else st, who=who, t=mt, at=stamp(mt), link=u, ll=lab))
+                             st='wait' if st == 'hold' else st, who=who, t=mt, at=stamp(sub), end=end and stamp(end), link=u, ll=lab))
     return rows
 
 
@@ -156,8 +161,9 @@ def sei_reqs():
         to = re.search(r'gui-runner\s*(\d+)', instr)
         u, lab = link(lt[-1500:], instr)
         last = [l for l in lt.strip().split('\n') if l.strip()]
+        end = stamp(ex.stat().st_mtime) if ex.exists() else None   # 終了=.exit を書いた時刻
         rows.append(dict(n='受付' + n, id='s' + n, title=title, desc=short(last[-1], 80) if last else '',
-                         st=st, who='セイ', t=mt, at=stamp(mt), link=u, ll=lab, to=int(to.group(1)) if to else None))
+                         st=st, who='セイ', t=mt, at=stamp(f.stat().st_mtime), end=end, link=u, ll=lab, to=int(to.group(1)) if to else None))
     return rows
 
 
@@ -180,6 +186,8 @@ def test():
     assert fill('ユウキ承認', ['送ってよい']) == '送ってよい'
     d = build()
     assert d['tasks'] and all(r['title'] for r in d['tasks'])
+    assert all(not r['end'] for r in d['tasks'] if r['st'] in ('wait', 'run')), '待ち・実行中に終了時刻'
+    assert any(r['end'] for r in d['tasks'] if r['st'] == 'done'), '完了に終了時刻が1件もない'
     print('ok', len(d['tasks']))
 
 
