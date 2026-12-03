@@ -1,0 +1,29 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="../favicon.svg">
+<title>タスクコックピット 案2 札</title><meta property="og:title" content="タスクコックピット 案2「札」"><meta property="og:description" content="番号だけの報告でも、何の仕事か・今どうなっているかが一目で分かる一覧（モック）"><meta property="og:type" content="website"><meta property="og:url" content="https://yukitchy.github.io/mina-task-cockpit-01/2/"><meta property="og:image" content="https://yukitchy.github.io/mina-task-cockpit-01/shots/2-og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="../base.css"><style>
+.w{max-width:1240px;margin:0 auto;padding:0 16px 48px}
+h2{font:900 16px "Noto Sans JP";margin:26px 0 10px;display:flex;align-items:center;gap:10px}h2 b{font:800 22px Archivo}
+h2::after{content:"";flex:1;height:2px;background:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:#fff;border:2px solid var(--ink);border-top:8px solid var(--c);padding:14px 16px 12px;display:flex;flex-direction:column;gap:6px}
+.card .hd{display:flex;justify-content:space-between;align-items:flex-start}.card .no{font-size:40px;line-height:.9}
+.card h3{font:900 17px/1.35 "Noto Sans JP";margin:4px 0 0}.card p{margin:0;font-size:13px;color:var(--mute)}
+.card .ft{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card .ft .lk{margin-left:auto}.at{font:600 13px Archivo;color:var(--mute)}
+.ask .card{border-color:var(--ink);box-shadow:5px 5px 0 var(--ask)}
+details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}
+details h2 span{font:700 12px "Noto Sans JP";color:var(--mute)}details[open] h2 span{display:none}
+.done .card{border-top-width:4px}.done .card .no{font-size:28px;color:var(--mute)}
+</style></head><body>
+<div class="w"><div class="top"><div><h1>タスクコックピット</h1><small>12月3日 20:15 時点・<span id="cnt"></span>件・サンプル</small></div><div><div id="fd"></div><div id="miss" class="miss"></div></div></div><div id="out"></div></div>
+<script src="../data.js"></script><script>
+const FIND=`<form class="find" onsubmit="event.preventDefault();go(this.q.value)"><input name="q" inputmode="text" placeholder="517" aria-label="番号で探す"><button>番号で探す</button></form>`;
+function go(q){const t=findTask(q),el=t&&document.getElementById('t-'+t.n);document.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'));const m=document.getElementById('miss');if(m)m.textContent=t?'':'「'+q+'」は見つかりません';if(!el)return;if(window.reveal)reveal(t,el);el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('hit')}
+document.getElementById('fd').innerHTML=FIND;document.getElementById('cnt').textContent=TASKS.length;
+const C={};TASKS.forEach(t=>C[t.st]=(C[t.st]||0)+1);const KEYS=Object.keys(ST);
+const card=t=>`<div class="card" id="t-${t.n}" style="--c:var(--${t.st})"><div class="hd"><div>${num(t)}</div>${pill(t)}</div><h3>${E(t.title)}</h3><p>${E(t.desc)}</p>${chain(t)}<div class="ft"><span class="who">${t.who}（${WHO[t.who]}）</span><span class="at">${t.at}</span>${lnk(t)}</div></div>`;
+out.innerHTML=KEYS.filter(k=>C[k]).map(k=>{const L=byStatus().filter(t=>t.st===k).map(card).join('');const h=`<h2>${ST[k].l} <b>${C[k]}</b>${k==='done'?'<span>押すと開く</span>':''}</h2>`;
+return k==='done'?`<details class="done" id="dn"><summary>${h}</summary><div class="grid">${L}</div></details>`:`<section class="${k}">${h}<div class="grid">${L}</div></section>`}).join('');
+window.reveal=t=>{if(t.st==='done')dn.open=true};
+const q=new URLSearchParams(location.search).get('q');if(q)setTimeout(()=>go(q),300);
+</script></body></html>

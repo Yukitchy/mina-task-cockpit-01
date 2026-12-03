@@ -1,0 +1,25 @@
+*{box-sizing:border-box}
+:root{--ink:#151413;--bg:#F3F1EC;--card:#fff;--mute:#6E695F;--line:#D9D4CB;
+--ask:#E8A300;--fail:#C81E1E;--run:#1C64F2;--wait:#8A857C;--done:#2F7D32}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans JP",system-ui,sans-serif}
+a{color:inherit}
+.no{font:800 20px/1 Archivo,sans-serif;font-stretch:75%;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.sei{display:inline-block;margin-left:6px;font:700 12px/1 "Noto Sans JP";color:var(--mute);border:1px solid var(--line);padding:3px 5px;vertical-align:3px}
+.pill{display:inline-flex;align-items:center;gap:5px;font:700 12px/1 "Noto Sans JP";padding:5px 8px 5px 7px;border-radius:999px;white-space:nowrap;color:#fff}
+.pill i{font-style:normal;font-family:Archivo,sans-serif;font-weight:900;width:1em;text-align:center}
+.s-ask{background:var(--ask);color:var(--ink)}.s-fail{background:var(--fail)}.s-run{background:var(--run)}.s-wait{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--wait)}.s-done{background:var(--done)}
+.s-run i{animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.s-run i{animation:none}}
+.who{font-size:13px;color:var(--mute);white-space:nowrap}
+.lk{font-weight:700;font-size:13px;text-decoration:none;border-bottom:2px solid var(--ink);white-space:nowrap}
+.ch{font-size:12px;font-weight:700;color:var(--done)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 0 12px}
+.top h1{font:900 20px/1.2 "Noto Sans JP";margin:0}
+.top small{display:block;font:500 12px "Noto Sans JP";color:var(--mute);margin-top:3px}
+.find{display:flex;border:2px solid var(--ink);background:#fff;height:40px}
+.find input{border:0;outline:0;font:700 16px Archivo,"Noto Sans JP";width:120px;padding:0 10px;background:none}
+.find button{border:0;background:var(--ink);color:#fff;font:700 13px "Noto Sans JP";padding:0 12px;cursor:pointer}
+.hit{outline:3px solid var(--ask);outline-offset:2px;animation:hit 1.6s}
+@keyframes hit{0%,30%{outline-color:var(--ask)}100%{outline-color:transparent}}
+.miss{color:var(--fail);font-size:13px;font-weight:700}
