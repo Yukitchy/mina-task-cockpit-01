@@ -8,7 +8,9 @@ for n in range(1,6):
   sp=Image.open(f'shots/{n}-sp.png').convert('RGB');sp.resize((390,844)).save(f'shots/{n}-sp.jpg',quality=84)
 og=Image.new('RGB',(1200,630),'#151413')
 for i in range(5):og.paste(Image.open(f'shots/{i+1}-sp.jpg').resize((216,467)),(24+i*236,140))
-og.save('shots/og.jpg',quality=86)
+from PIL import ImageDraw,ImageFont
+d=ImageDraw.Draw(og);d.text((24,34),'タスクコックピット 見た目5案',font=ImageFont.truetype('/System/Library/Fonts/ヒラギノ角ゴシック W8.ttc',52),fill='#fff');d.text((26,100),'番号だけの報告でも、中身と状態が一目で分かる',font=ImageFont.truetype('/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc',24),fill='#E8A300')
+og.save('shots/og.jpg',quality=88)
 A=[(1,'台帳','表型','1行1件の表。状態ごとに見出し行で区切り、上の札で「判断待ちだけ」などに絞れる。スマホでは列をたたんで、番号・題・状態の3段になる。','件数が増えても一番速く目で追える。PCで見る日が多いならこれ'),
 (2,'札','カード型','1件を大きな番号つきの札にした案。判断待ちの札は黄色い影で浮かせる。完了は小さくして、押すまで畳んでおく。','番号が一番大きく読める。報告の「517」と札をすぐ照らし合わせられる'),
 (3,'カンバン','状態の列','判断待ち／失敗／実行中／待ち／完了の5列に札を並べる。スマホは列を横にめくり、上のタブで列へ飛ぶ。','どこに何件たまっているかが一目。待ちの列が長いと気づける'),
