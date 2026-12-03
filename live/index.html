@@ -1,0 +1,50 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="favicon.svg">
+<title>タスクコックピット</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="base.css"><style>
+.w{max-width:1200px;margin:0 auto;padding:0 16px 48px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.chips button{font:700 13px "Noto Sans JP";border:1.5px solid var(--ink);background:#fff;padding:6px 11px;cursor:pointer}
+.chips button b{font-family:Archivo;margin-left:6px}.chips button.on{background:var(--ink);color:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;border:2px solid var(--ink)}
+th{font:700 12px "Noto Sans JP";color:var(--mute);text-align:left;padding:10px 12px;border-bottom:2px solid var(--ink);background:var(--bg);position:sticky;top:0}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.g td{background:var(--bg);font:900 13px "Noto Sans JP";padding:8px 12px;border-bottom:1px solid var(--ink)}
+td.n{width:96px;box-shadow:inset 5px 0 0 var(--c)}td.n .sei{margin:6px 0 0;display:inline-block}
+td.t b{display:block;font-size:15px}td.t p{margin:2px 0 0;font-size:13px;color:var(--mute)}td.t .ch{display:block;margin-top:4px}
+td.s{width:128px}td.w2{width:80px}td.a{width:64px;font:600 14px Archivo;color:var(--mute)}td.l{width:120px}
+@media(max-width:760px){
+ thead{display:none}table,tbody{display:block}
+ tr{display:grid;grid-template-columns:62px auto minmax(0,1fr);column-gap:10px;padding:12px 12px 12px 0;border-bottom:1px solid var(--line);box-shadow:inset 5px 0 0 var(--c)}
+ tr.g{display:block;padding:0;box-shadow:none}tr.g td{display:block}
+ td{padding:0;border:0;width:auto!important}td.n{grid-row:1/5;padding-left:14px;box-shadow:none}td.n .no{font-size:18px}
+ td.s{margin-top:8px;display:flex;gap:8px;align-items:center}td.w2,td.a{display:inline;font-size:12px}
+ td.t{grid-column:2/4}td.s{grid-column:2}td.w2{grid-column:3;margin:8px 0 0 8px!important;align-self:center}td.a{display:none}td.l{grid-column:2/4;margin-top:6px}
+}td.t{min-width:0;overflow-wrap:anywhere}</style></head><body>
+<div class="w"><div class="top"><div><h1>タスクコックピット</h1><small><span id="at"></span> 時点・<span id="cnt"></span>件・1分ごとに自動更新</small></div><div><div id="fd"></div><div id="miss" class="miss"></div></div></div><div class="chips" id="chips"></div><table><thead><tr><th>番号</th><th>内容</th><th>状態</th><th>担当</th><th>投入</th><th>成果物</th></tr></thead><tbody id="tb"></tbody></table></div>
+<script>
+window.ST={
+ ask:{l:'あなたの判断待ち',s:'判断待ち',g:'!',o:0},
+ fail:{l:'失敗',s:'失敗',g:'×',o:1},
+ run:{l:'実行中',s:'実行中',g:'●',o:2},
+ wait:{l:'キュー待ち',s:'待ち',g:'○',o:3},
+ done:{l:'完了',s:'完了',g:'✓',o:4}};
+window.findTask=q=>{q=String(q).trim().replace(/^#/,'');if(!q)return null;return TASKS.find(t=>String(t.n)===q||String(t.sei)===q)||TASKS.find(t=>String(t.n).includes(q))||null};
+window.byStatus=()=>[...TASKS].sort((a,b)=>ST[a.st].o-ST[b.st].o||b.t-a.t);
+window.E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.pill=t=>`<span class="pill s-${t.st}"><i>${ST[t.st].g}</i>${ST[t.st].s}</span>`;
+window.num=t=>`<span class="no">${typeof t.n==='number'?'#'+t.n:E(t.n)}</span>${t.sei?`<span class="sei">受付${t.sei}</span>`:''}`;
+window.lnk=t=>t.link?`<a class="lk" href="${t.link}" target="_blank" rel="noopener">${E(t.ll||'開く')} →</a>`:'';
+window.chain=t=>t.to?`<span class="ch">続きは #${t.to}</span>`:'';
+window.TASKS=[];
+const FIND=`<form class="find" onsubmit="event.preventDefault();go(this.q.value)"><input name="q" inputmode="text" placeholder="517" aria-label="番号で探す"><button>番号で探す</button></form>`;
+function go(q){const t=findTask(q),el=t&&document.getElementById('t-'+t.n);document.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'));const m=document.getElementById('miss');if(m)m.textContent=t?'':'「'+q+'」は見つかりません';if(!el)return;if(window.reveal)reveal(t,el);el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('hit')}
+document.getElementById('fd').innerHTML=FIND;
+let C={},f='all';const KEYS=Object.keys(ST);
+function draw(){let h='',last='';byStatus().filter(t=>f==='all'||t.st===f).forEach(t=>{if(t.st!==last){last=t.st;h+=`<tr class="g"><td colspan="6">${ST[t.st].l}　${C[t.st]}</td></tr>`}
+h+=`<tr id="t-${t.n}" style="--c:var(--${t.st})"><td class="n">${num(t)}</td><td class="t"><b>${E(t.title)}</b><p>${E(t.desc)}</p>${chain(t)}</td><td class="s">${pill(t)}</td><td class="w2 who">${E(t.who)}</td><td class="a">${t.at}</td><td class="l">${lnk(t)}</td></tr>`});tb.innerHTML=h;
+chips.innerHTML=`<button data-f="all" class="${f==='all'?'on':''}">すべて<b>${TASKS.length}</b></button>`+KEYS.filter(k=>C[k]).map(k=>`<button data-f="${k}" class="${f===k?'on':''}">${ST[k].s}<b>${C[k]}</b></button>`).join('')}
+chips.onclick=e=>{const b=e.target.closest('button');if(b){f=b.dataset.f;draw()}};window.reveal=()=>{if(f!=='all'){f='all';draw()}};
+async function load(){try{const d=await (await fetch('data.json',{cache:'no-store'})).json();window.TASKS=d.tasks;C={};TASKS.forEach(t=>C[t.st]=(C[t.st]||0)+1);at.textContent=d.at;cnt.textContent=TASKS.length;draw()}catch(e){at.textContent='読み込み失敗・再試行中'}}
+load().then(()=>{const q=new URLSearchParams(location.search).get('q');if(q)setTimeout(()=>go(q),300)});
+setInterval(()=>{if(!document.hidden)load()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+</script></body></html>

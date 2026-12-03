@@ -1,1 +1,4 @@
 shots/*.png
+live/token.txt
+live/__pycache__/
+live/serve.log
