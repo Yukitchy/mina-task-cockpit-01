@@ -14,8 +14,9 @@ if not TOK_F.exists():
     TOK_F.write_text(secrets.token_hex(6))
 P = '/t-' + TOK_F.read_text().strip() + '/'
 FILES = {'': HERE / 'index.html', 'index.html': HERE / 'index.html',
-         'base.css': HERE.parent / 'base.css', 'favicon.svg': HERE.parent / 'favicon.svg'}
-TYPES = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8'}
+         'base.css': HERE.parent / 'base.css', 'favicon.svg': HERE.parent / 'favicon.svg',
+         'sp.css': HERE / 'sp.css', 'sp.js': HERE / 'sp.js'}
+TYPES = {'.js': 'text/javascript; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8'}
 cache = [0, b'']
 
 
