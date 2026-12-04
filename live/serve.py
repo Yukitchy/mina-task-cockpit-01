@@ -15,8 +15,9 @@ if not TOK_F.exists():
 P = '/t-' + TOK_F.read_text().strip() + '/'
 FILES = {'': HERE / 'index.html', 'index.html': HERE / 'index.html',
          'base.css': HERE.parent / 'base.css', 'favicon.svg': HERE.parent / 'favicon.svg',
-         'sp.css': HERE / 'sp.css', 'sp.js': HERE / 'sp.js'}
-TYPES = {'.js': 'text/javascript; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8'}
+         'sp.css': HERE / 'sp.css', 'sp.js': HERE / 'sp.js',
+         **{f'logo/{p.name}': p for p in (HERE / 'logo').glob('*.png')}}  # ロゴ正本 mina-tekipaki-logo-01/seihon の写し
+TYPES = {'.js': 'text/javascript; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json; charset=utf-8'}
 cache = [0, b'']
 
 
