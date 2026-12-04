@@ -10,11 +10,8 @@ a{color:inherit}button{font:inherit;color:inherit}
 #hd{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 12px 0;border-bottom:2px solid var(--ink)}
 .r1{display:flex;align-items:center;gap:8px;min-height:44px}
 .r1 h1{font:900 17px/1.2 "Noto Sans JP";margin:0}.r1 small{display:block;font:500 12px/1.3 "Noto Sans JP";color:var(--mute)}
-.r1>div{flex:1;min-width:0}
-.find{display:flex;border:2px solid var(--ink);background:#fff;height:48px}
-.find input{border:0;outline:0;font:700 16px Archivo,"Noto Sans JP";width:84px;padding:0 8px;background:none}
-.find button{border:0;background:var(--ink);color:#fff;font:700 12px/1.2 "Noto Sans JP";padding:0 10px;min-width:44px;cursor:pointer}
-.find:focus-within{outline:3px solid var(--run);outline-offset:1px}
+.r1 h1 .logo{height:44px}
+.r1 .sbox{width:calc(100vw - 191px)} /* 開いた検索欄はロゴ(143px)の手前で止める */
 #miss{color:var(--fail);font:700 12px "Noto Sans JP";min-height:0}#miss:empty{display:none}
 .seg{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:8px -12px 0;border-top:1px solid var(--line)}
 .seg button{border:0;background:none;min-height:52px;padding:6px 0 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:inset 0 3px 0 var(--c,transparent)}

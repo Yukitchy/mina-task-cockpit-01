@@ -14,7 +14,7 @@ const chain=t=>t.to?`<span class="ch">続きは #${E(t.to)}</span>`:'';
 const endl=t=>t.st==='fail'?'失敗':'完了';
 const det=t=>`<div class="det"><p class="ft">${E(t.title)}</p>${t.desc?`<p class="ds">${E(t.desc)}</p>`:''}<dl><dt>状態</dt><dd>${ST[t.st].l}</dd><dt>担当</dt><dd>${E(t.who)||'—'}</dd><dt>投入</dt><dd class="tab">${E(t.at)||'—'}</dd><dt>${endl(t)}</dt><dd class="tab">${E(t.end)||'—'}</dd>${t.to?`<dt>続き</dt><dd>${chain(t)}</dd>`:''}<dt class="lr">成果物</dt><dd class="lr">${lnk(t)||'なし'}</dd></dl></div>`;
 let f='all';
-document.body.insertAdjacentHTML('afterbegin',`<header id="hd"><div class="r1"><div><h1><img class="logo" src="logo/tekipaki-lockup-en-1204.png" alt="tekipaki" width="1301" height="400"></h1><small><span class="tab" id="spat"></span> 時点・<span id="spn"></span>件</small></div><form class="find" role="search"><input name="q" placeholder="517" aria-label="番号で探す" autocomplete="off"><button>番号で<br>探す</button></form></div><div id="miss" role="status"></div><nav class="seg" aria-label="絞り込み"></nav></header><main id="ls"></main>`);
+document.body.insertAdjacentHTML('afterbegin',`<header id="hd"><div class="r1"><h1><img class="logo" src="logo/tekipaki-lockup-en-1204.png" alt="tekipaki" width="1301" height="400"></h1><div class="tools"><small class="upd"><span class="tab" id="spat"></span> 時点<br><span id="spn"></span>件</small>${SRCH}</div></div><div id="miss" role="status"></div><nav class="seg" aria-label="絞り込み"></nav></header><main id="ls"></main>`);
 const seg=document.querySelector('.seg'),ls=document.getElementById('ls'),miss=document.getElementById('miss');
 function draw(){
  seg.innerHTML=[['all','すべて',TASKS.length],...Object.keys(ST).map(k=>[k,ST[k].s,C[k]||0])].map(([k,s,n])=>`<button type="button" data-f="${k}" aria-pressed="${f===k}" ${n?'':'disabled'} style="${k!=='all'?`--c:var(--${k})`:''}"><b>${n}</b><span>${s}</span></button>`).join('');
@@ -25,7 +25,6 @@ const wrap=t=>`<article id="t-${E(t.n)}" class="it st-${t.st} ${V.cls?V.cls(t):"
 seg.onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){f=b.dataset.f;draw();scrollTo(0,0)}};
 ls.onclick=e=>{const b=e.target.closest('.sum');if(b){const a=b.closest('.it');a.classList.toggle('op');b.setAttribute('aria-expanded',a.classList.contains('op'))}
  const m=e.target.closest('.more');if(m){window.SHOWALL=1;draw()}};
-document.querySelector('.find').onsubmit=e=>{e.preventDefault();go(e.target.q.value)};
 function go(q){q=String(q).trim().replace(/^#/,'');if(!q)return;const t=TASKS.find(t=>String(t.n)===q||String(t.n)==='受付'+q)||TASKS.find(t=>String(t.n).includes(q));
  miss.textContent=t?'':`「${q}」は見つかりません`;if(!t)return;if(f!=='all'&&f!==t.st)f='all';window.SHOWALL=1;draw();
  const el=document.getElementById('t-'+t.n);el.classList.add('op','hit');el.querySelector('.sum')?.setAttribute('aria-expanded','true');

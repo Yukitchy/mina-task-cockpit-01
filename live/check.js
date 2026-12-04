@@ -20,7 +20,21 @@ for(const [eng,w,h,tag,dsf] of [['webkit',390,844,'sp',3],['chromium',1280,900,'
   ok(r.bar==='4px'&&r.seg===6,`sp 状態色の左帯 ${r.bar}・絞り込み ${r.seg}個`)}
  else ok(await p.evaluate(()=>!document.getElementById('hd')),'pc 表のまま（スマホ用の頭なし）');
  await p.screenshot({path:`/tmp/tc-${tag}.png`});
- await p.fill('input[name=q]','529');await p.press('input[name=q]','Enter');await p.waitForTimeout(1200);
+ const H=sp?'#hd':'.top';
+ const hd=await p.evaluate(H=>{const h=document.querySelector(H),r=e=>e.getBoundingClientRect(),lg=r(h.querySelector('.logo')),u=r(h.querySelector('.upd')),bt=r(h.querySelector('.sbtn'));
+  return{lgH:lg.height,lgLeft:lg.left<u.left,updLeftOfBtn:u.right<=bt.left&&Math.abs((u.top+u.bottom)/2-(bt.top+bt.bottom)/2)<16,updTxt:/時点/.test(h.querySelector('.upd').textContent),
+   oldFind:!!h.querySelector('.find'),boxHidden:getComputedStyle(h.querySelector('.sbox')).opacity==='0'}},H);
+ ok(hd.lgH>=(sp?44:56)&&hd.lgLeft,`${tag} ロゴ左上・高さ${hd.lgH}px（旧36px）`);
+ ok(hd.updLeftOfBtn&&hd.updTxt,`${tag} 更新日時が虫眼鏡の左`);
+ ok(!hd.oldFind&&hd.boxHidden,`${tag} 常時の検索窓なし（虫眼鏡だけ）`);
+ await p.screenshot({path:`/tmp/tc-${tag}-hd.png`,clip:{x:0,y:0,width:w,height:sp?150:120}});
+ await p.click(H+' .sbtn');await p.waitForTimeout(450);
+ ok(await p.evaluate(H=>{const f=document.querySelector(H+' .sbox');return f.classList.contains('open')&&getComputedStyle(f).opacity==='1'&&document.activeElement===f.q},H),`${tag} 虫眼鏡→検索欄が開いて入力にフォーカス`);
+ await p.keyboard.type('529');await p.screenshot({path:`/tmp/tc-${tag}-open.png`,clip:{x:0,y:0,width:w,height:sp?150:120}});
+ await p.keyboard.press('Enter');await p.waitForTimeout(1200);
+ ok(await p.evaluate(H=>!document.querySelector(H+' .sbox.open'),H),`${tag} 見つかったら検索欄が閉じる`);
+ await p.click(H+' .sbtn');await p.waitForTimeout(400);await p.keyboard.press('Escape');await p.waitForTimeout(400);
+ ok(await p.evaluate(H=>!document.querySelector(H+' .sbox.open'),H),`${tag} Escで閉じる`);
  ok(((await p.locator(sp?'#t-529.op .tt':'.hit b').first().textContent().catch(()=>''))||'').includes('ログイン'),`${tag} 番号検索529`);
  if(sp)await p.screenshot({path:'/tmp/tc-sp-529.png'});
  ok(!errs.length,`${tag} JSエラーなし ${errs.join('|')}`);await b.close()}
