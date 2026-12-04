@@ -19,7 +19,7 @@ const seg=document.querySelector('.seg'),ls=document.getElementById('ls'),miss=d
 function draw(){
  seg.innerHTML=[['all','すべて',TASKS.length],...Object.keys(ST).map(k=>[k,ST[k].s,C[k]||0])].map(([k,s,n])=>`<button type="button" data-f="${k}" aria-pressed="${f===k}" ${n?'':'disabled'} style="${k!=='all'?`--c:var(--${k})`:''}"><b>${n}</b><span>${s}</span></button>`).join('');
  const arr=sorted.filter(t=>f==='all'||t.st===f);
- if(V.list){ls.innerHTML=V.list(arr);}else{let h='',last='';arr.forEach(t=>{if(t.st!==last){last=t.st;h+=V.group?V.group(t.st,C[t.st]):`<h2 class="gh" style="--c:var(--${t.st})"><span class="g">${ST[t.st].g}</span>${ST[t.st].l}<i>${C[t.st]}</i></h2>`}h+=wrap(t)});ls.innerHTML=h}
+ if(V.list){ls.innerHTML=V.list(arr);}else{let h='',last='';arr.forEach(t=>{if(t.st!==last){last=t.st;h+=V.group?V.group(t.st,C[t.st]):`<h2 class="gh" style="--c:var(--${t.st})"><span class="g">${ST[t.st].g}</span>${ST[t.st].l}<i>${C[t.st]}</i>${t.st==='fail'?RB(C[t.st]):''}</h2>`}h+=wrap(t)});ls.innerHTML=h}
  document.documentElement.style.setProperty('--hh',document.getElementById('hd').offsetHeight+'px')}
 const wrap=t=>`<article id="t-${E(t.n)}" class="it st-${t.st} ${V.cls?V.cls(t):""}" style="--c:var(--${t.st})">${V.row(t)}${det(t)}</article>`;
 seg.onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){f=b.dataset.f;draw();scrollTo(0,0)}};

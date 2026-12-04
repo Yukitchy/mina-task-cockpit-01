@@ -27,7 +27,9 @@ td.s{width:128px}td.w2{width:80px}td.a{width:84px;font:600 14px Archivo;color:va
  td{padding:0;border:0;width:auto!important}td.n{grid-row:1/5;padding-left:14px;box-shadow:none}td.n .no{font-size:18px}
  td.s{margin-top:8px;display:flex;gap:8px;align-items:center}td.w2,td.a{display:inline;font-size:12px}
  td.t{grid-column:2/4}td.s{grid-column:2}td.w2{grid-column:3;margin:8px 0 0 8px!important;align-self:center}td.a{display:none}td.e{grid-column:2/4;margin-top:6px;font-size:12px;color:var(--mute)}td.e small{display:inline;font:700 12px 'Noto Sans JP';margin-right:4px}td.e:empty{display:none}td.e i{display:none}td.l{grid-column:2/4;margin-top:6px}
-}td.t{min-width:0;overflow-wrap:anywhere}</style></head><body>
+}td.t{min-width:0;overflow-wrap:anywhere}
+.rall{margin-left:auto;float:right;font:700 13px/1 "Noto Sans JP";color:#fff;background:var(--fail);border:0;padding:9px 14px;min-height:36px;cursor:pointer}.gh .rall{float:none;margin:-8px 0 -8px auto;min-height:32px;padding:0 14px;font-size:13px}.rall:disabled{opacity:.5}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#111;color:#fff;font:700 14px "Noto Sans JP";padding:12px 18px;transition:.2s;z-index:9;white-space:nowrap}#toast.on{opacity:1;transform:translate(-50%,0)}</style></head><body>
 <div class="w"><div class="top"><div><h1>タスクコックピット</h1><small><span id="at"></span> 時点・<span id="cnt"></span>件・1分ごとに自動更新</small></div><div><div id="fd"></div><div id="miss" class="miss"></div></div></div><div class="chips" id="chips"></div><table><thead><tr><th>番号</th><th>内容</th><th>状態</th><th>担当</th><th>投入</th><th>完了</th><th>成果物</th></tr></thead><tbody id="tb"></tbody></table></div>
 <script>
 window.ST={
@@ -45,12 +47,18 @@ window.lnk=t=>t.link?`<a class="lk" href="${t.link}" target="_blank" rel="noopen
 window.chain=t=>t.to?`<span class="ch">続きは #${t.to}</span>`:'';
 window.endc=t=>!t.end||!['done','fail'].includes(t.st)?`<td class="e">${t.st==='done'?'—':''}</td>`:t.st==='fail'?`<td class="e x" title="失敗した時刻"><small>失敗</small><i>×</i>${t.end}</td>`:`<td class="e"><small>完了</small>${t.end}</td>`;
 window.TASKS=[];
+window.RB=n=>`<button type="button" class="rall" data-n="${n}">全部再開</button>`;
+window.toast=m=>{let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;t.className='on';clearTimeout(t._h);t._h=setTimeout(()=>t.className='',4000)};
+document.addEventListener('click',async e=>{const b=e.target.closest('.rall');if(!b)return;e.stopPropagation();
+ if(!confirm(`失敗${b.dataset.n}件を全部再開しますか？`))return;b.disabled=true;b.textContent='再開中…';
+ try{const r=await (await fetch('retry-failed',{method:'POST'})).json();toast(`${r.n}件を再開しました`)}catch(_){toast('再開に失敗しました。もう一度押してください');b.disabled=false;b.textContent='全部再開'}
+ load()},true);
 const SP=matchMedia('(max-width:760px)');SP.onchange=()=>location.reload();
 const FIND=`<form class="find" onsubmit="event.preventDefault();go(this.q.value)"><input name="q" inputmode="text" placeholder="517" aria-label="番号で探す"><button>番号で探す</button></form>`;
 function go(q){const t=findTask(q),el=t&&document.getElementById('t-'+t.n);document.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'));const m=document.getElementById('miss');if(m)m.textContent=t?'':'「'+q+'」は見つかりません';if(!el)return;if(window.reveal)reveal(t,el);el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('hit')}
 document.getElementById('fd').innerHTML=FIND;
 let C={},f='all';const KEYS=Object.keys(ST);
-function draw(){let h='',last='';byStatus().filter(t=>f==='all'||t.st===f).forEach(t=>{if(t.st!==last){last=t.st;h+=`<tr class="g"><td colspan="7">${ST[t.st].l}　${C[t.st]}</td></tr>`}
+function draw(){let h='',last='';byStatus().filter(t=>f==='all'||t.st===f).forEach(t=>{if(t.st!==last){last=t.st;h+=`<tr class="g"><td colspan="7">${ST[t.st].l}　${C[t.st]}${t.st==='fail'?RB(C[t.st]):''}</td></tr>`}
 h+=`<tr id="t-${t.n}" style="--c:var(--${t.st})"><td class="n">${num(t)}</td><td class="t"><b>${E(t.title)}</b><p>${E(t.desc)}</p>${chain(t)}</td><td class="s">${pill(t)}</td><td class="w2 who">${E(t.who)}</td><td class="a">${t.at}</td>${endc(t)}<td class="l">${lnk(t)}</td></tr>`});tb.innerHTML=h;
 chips.innerHTML=`<button data-f="all" class="${f==='all'?'on':''}">すべて<b>${TASKS.length}</b></button>`+KEYS.filter(k=>C[k]).map(k=>`<button data-f="${k}" class="${f===k?'on':''}">${ST[k].s}<b>${C[k]}</b></button>`).join('')}
 chips.onclick=e=>{const b=e.target.closest('button');if(b){f=b.dataset.f;draw()}};window.reveal=()=>{if(f!=='all'){f='all';draw()}};
